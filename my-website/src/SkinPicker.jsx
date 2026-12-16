@@ -2,6 +2,7 @@ import React from 'react';
 import './SkinPicker.css';
 
 const storageKey = 'cheeseqi.portfolio.skin';
+const defaultSkin = 'outer-wilds';
 const skins = [
   { id: 'cyberpunk', label: 'Cyberpunk' },
   { id: 'outer-wilds', label: 'Outer Wilds' },
@@ -9,9 +10,10 @@ const skins = [
 
 export function readSkin() {
   try {
-    return localStorage.getItem(storageKey) === 'outer-wilds' ? 'outer-wilds' : 'cyberpunk';
+    const saved = localStorage.getItem(storageKey);
+    return skins.some(({ id }) => id === saved) ? saved : defaultSkin;
   } catch {
-    return 'cyberpunk';
+    return defaultSkin;
   }
 }
 

@@ -24,9 +24,8 @@ export const experiences = [
     tag: 'Commerce Infrastructure',
     metric: {
       value: dailyViews,
-      point: `Delivered Activity and Voucher Landing pages serving ${dailyViews} daily PVs, using gRPC services to optimize promotion logic, checkout flows, and free-shipping attainment.`,
+      point: `Delivered Activity and Voucher Landing pages serving ${dailyViews} daily PVs.`,
       label: 'daily page views on Activity and Voucher pages',
-      detail: 'Used gRPC to optimize promotion logic, checkout flows, and free-shipping attainment.',
     },
   },
   {
@@ -51,7 +50,6 @@ export const experiences = [
     title: 'AI / ML No-code Platform',
     summary: 'Built an industry-focused no-code AI/ML platform for training and deployment.',
     points: [
-      'Developed a React frontend with a Flask + AWS S3 backend stack.',
       'Deployed model endpoints on AWS SageMaker for application integration.',
       'Lowered the barrier for AI workflows with scalable infrastructure.',
     ],

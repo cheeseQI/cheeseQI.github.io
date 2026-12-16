@@ -34,7 +34,6 @@ function FlightLog({ index, select, step }) {
                 <>
                   <strong>{project.metric.value}</strong>
                   {project.metric.label}
-                  {project.metric.detail && <p>{project.metric.detail}</p>}
                 </>
               )}
               {project.points.map((point) => (
@@ -108,7 +107,7 @@ export default function OrbitSite({ onSkinChange }) {
 
   useEffect(() => {
     let stopped = false;
-    // Defer Three.js and mesh construction until the visitor chooses this skin.
+    // Only load Three.js and build the scene when the space view is mounted.
     import('./flight')
       .then(({ mountFlight }) => {
         if (stopped) return;
