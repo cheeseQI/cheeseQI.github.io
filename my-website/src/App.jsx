@@ -1,4 +1,6 @@
-import React, { useMemo, useState, useEffect } from 'react';
+import React, { lazy, Suspense, useMemo, useState, useEffect } from 'react';
+import { cats, experiences, profile, tabs } from './content';
+import SkinPicker, { readSkin, saveSkin } from './SkinPicker';
 import './App.css';
 
 function useBellevueTime() {
@@ -23,96 +25,7 @@ function getBellevueTime() {
   return { timeStr, isNight, dayProgress };
 }
 
-import myCatImage from './assets/mycat.jpg';
-import summerImage from './assets/summer.jpg';
-
-const profile = {
-  name: 'Cheese Qi',
-  title: 'Software Engineer · AI & Cloud Builder',
-  intro:
-    'I love turning ideas into real products, with a focus on AI applications, cloud-native architecture, and thoughtful user experiences. This site is where I document selected projects and personal interests.',
-  interests: ['AI Product', 'Cloud Native', 'Full-stack'],
-};
-
-const experiences = [
-  {
-    title: 'TikTok Shop Promotion Landing Page',
-    summary: 'Owned high-traffic promotion experiences and scalable commerce services for TikTok Shop US and UK.',
-    points: [
-      'Delivered Activity and Voucher Landing pages serving 25M+ daily PVs, using gRPC services to optimize promotion logic, checkout flows, and free-shipping attainment.',
-      'Grew the page’s GMV contribution from 0.3% to a 3.64% peak while improving AOV by 2.3%.',
-    ],
-    tag: 'Commerce Infrastructure',
-  },
-  {
-    title: 'E-commerce Platform',
-    summary: 'Contributed to a deal-focused e-commerce platform that helps users discover high-value products every day.',
-    points: [
-      'Supported a community of 500,000+ users sharing and browsing discounts.',
-      'Improved recommendation and content presentation to strengthen product discovery.',
-      'Shipped iterative product features that improved retention and conversion.',
-    ],
-    link: { label: 'LordOfSavings', href: 'https://www.lordofsavings.com/' },
-    tag: 'Product Engineering',
-  },
-  {
-    title: 'AI / ML No-code Platform',
-    summary: 'Built an industry-focused no-code AI/ML platform for training and deployment.',
-    points: [
-      'Developed a React frontend with a Flask + AWS S3 backend stack.',
-      'Deployed model endpoints on AWS SageMaker for application integration.',
-      'Lowered the barrier for AI workflows with scalable infrastructure.',
-    ],
-    link: { label: 'ZW ML Platform', href: 'https://www.zw-ml.com/' },
-    tag: 'Platform Engineering',
-  },
-  {
-    title: 'AI / Alibaba Cloud Registry Integration',
-    summary: 'Implemented image on-demand loading and acceleration for large-scale Kubernetes clusters.',
-    points: [
-      'Built remote on-demand image pulling with Kubernetes API + DADI.',
-      'Applied transfer and compression optimizations to reduce cold-start wait time.',
-      'Improved image distribution stability for very large cluster environments.',
-    ],
-    link: {
-      label: 'Enable image acceleration',
-      href: 'https://www.alibabacloud.com/help/en/acr/user-guide/load-resources-of-a-container-image-on-demand#section-87k-i16-i5g',
-    },
-    tag: 'Cloud Native',
-  },
-  {
-    title: 'AI Skill Development',
-    summary: 'Built an AI-driven debugging agent skill to analyze JSON payload diffs and API regressions, implementing heuristic filtering to isolate high-impact business changes from low-signal noise (e.g., trace IDs, timestamps).',
-    points: [
-      'Published and maintained the skill on ClawHub, achieving 640+ all-time downloads by users.',
-      'Developed heuristic filtering to separate meaningful business changes from noise.',
-    ],
-    link: { label: 'payload-diff-explainer', href: 'https://clawhub.ai/cheeseqi/skills/payload-diff-explainer' },
-    tag: 'Developer Tooling & Agent Skills',
-  },
-];
-
-const tabs = [
-  { key: 'about', label: 'About' },
-  { key: 'experience', label: 'Experience' },
-];
-
-const cats = [
-  {
-    name: 'Zhazong',
-    image: myCatImage,
-    alt: 'Zhazong the cat relaxing',
-    note: 'My senior code reviewer—calm, fluffy, and surprisingly strict about quality.',
-  },
-  {
-    name: 'Summer',
-    image: summerImage,
-    alt: 'Summer the cat resting',
-    note: 'Raised together with my girlfriend, Summer is our daily dose of joy and cozy vibes.',
-  },
-];
-
-function App() {
+function Cyberpunk({ onSkinChange }) {
   const [activeTab, setActiveTab] = useState('about');
   const { timeStr, isNight, dayProgress } = useBellevueTime();
 
@@ -164,6 +77,7 @@ function App() {
               </div>
               <p>{item.summary}</p>
               <ul>
+                {item.metric && <li>{item.metric.point}</li>}
                 {item.points.map((point) => (
                   <li key={point}>{point}</li>
                 ))}
@@ -207,6 +121,7 @@ function App() {
             </button>
           ))}
         </nav>
+        <SkinPicker skin="cyberpunk" onChange={onSkinChange} />
         <div className="signal" aria-label="system status online">
           <span className="signal-dot" />
           <span>Signal online</span>
@@ -232,4 +147,25 @@ function App() {
   );
 }
 
-export default App;
+const OrbitSite = lazy(() => import('./orbit/OrbitSite'));
+
+export default function App() {
+  const [skin, setSkin] = useState(readSkin);
+
+  function changeSkin(next) {
+    if (next === skin) return;
+    saveSkin(next);
+    setSkin(next);
+    window.scrollTo(0, 0);
+  }
+
+  if (skin === 'outer-wilds') {
+    return (
+      <Suspense fallback={<div className="skin-loading" role="status">Loading system map…</div>}>
+        <OrbitSite onSkinChange={changeSkin} />
+      </Suspense>
+    );
+  }
+
+  return <Cyberpunk onSkinChange={changeSkin} />;
+}

@@ -10,5 +10,13 @@ export default defineConfig({
   },
   build: {
     outDir: 'build',
+    // Cache the lazy-loaded engine independently of the planet models and UI.
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [{ name: 'three', test: /[\\/]node_modules[\\/]three[\\/]/ }],
+        },
+      },
+    },
   },
 });
