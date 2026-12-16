@@ -67,7 +67,8 @@ export function trackPlanet(index) {
 // The public counter is cached by GoatCounter. Don't refetch it on a skin change.
 export function readVisits() {
   if (!enabled) return Promise.resolve(null);
-  visitCount ??= fetch(base + '/counter/%2F.json', {
+  // Start a day before tracking launched to cover all time zones. Leave the end open.
+  visitCount ??= fetch(base + '/counter/%2F.json?start=2026-12-15', {
     credentials: 'omit',
     referrerPolicy: 'no-referrer',
   })
