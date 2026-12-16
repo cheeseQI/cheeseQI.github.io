@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { cats, experiences, profile, tabs } from '../content';
 import SkinPicker from '../SkinPicker';
 import { Campfire, Reticle, Deck, LogIcon } from './Cockpit';
+import VisitCounter from '../VisitCounter';
+import { trackEvent, trackPlanet } from '../analytics';
 import './orbit.css';
 
 const number = (n) => String(n).padStart(2, '0');
@@ -42,7 +44,12 @@ function FlightLog({ index, select, step }) {
                 </p>
               ))}
               {project.link && (
-                <a href={project.link.href} target="_blank" rel="noopener noreferrer">
+                <a
+                  onClick={() => trackEvent('out-project-' + (index + 1))}
+                  href={project.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {project.link.label} ↗
                 </a>
               )}
@@ -59,7 +66,12 @@ function FlightLog({ index, select, step }) {
                   </figure>
                 ))}
               </div>
-              <a href="https://github.com/cheeseQI" target="_blank" rel="noopener noreferrer">
+              <a
+                onClick={() => trackEvent('out-github')}
+                href="https://github.com/cheeseQI"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
                 GitHub ↗
               </a>
             </>
@@ -128,7 +140,10 @@ export default function OrbitSite({ onSkinChange }) {
 
   function select(i) {
     if (flight.current) flight.current.gotoWorld(i);
-    else show(i === -1 ? lastProject.current : i);
+    else {
+      if (i >= 0) trackPlanet(i);
+      show(i === -1 ? lastProject.current : i);
+    }
   }
 
   function step(delta) {
@@ -163,7 +178,12 @@ export default function OrbitSite({ onSkinChange }) {
         </nav>
         <div className="transmission">
           <SkinPicker skin="outer-wilds" onChange={onSkinChange} />
-          <a href="https://github.com/cheeseQI" target="_blank" rel="noopener noreferrer">
+          <a
+            onClick={() => trackEvent('out-github')}
+            href="https://github.com/cheeseQI"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             GitHub ↗
           </a>
         </div>
@@ -234,6 +254,7 @@ export default function OrbitSite({ onSkinChange }) {
             </div>
           )}
           <Deck>{about ? profile.name : experiences[index].planet}</Deck>
+          <VisitCounter />
         </section>
         <FlightLog index={index} select={select} step={step} />
       </main>

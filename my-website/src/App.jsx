@@ -1,6 +1,8 @@
 import React, { lazy, Suspense, useMemo, useState, useEffect } from 'react';
 import { cats, experiences, profile, tabs } from './content';
 import SkinPicker, { readSkin, saveSkin } from './SkinPicker';
+import VisitCounter from './VisitCounter';
+import { startAnalytics, trackEvent } from './analytics';
 import './App.css';
 
 function useBellevueTime() {
@@ -83,7 +85,13 @@ function Cyberpunk({ onSkinChange }) {
                 ))}
               </ul>
               {item.link && (
-                <a href={item.link.href} target="_blank" rel="noopener noreferrer" className="text-link">
+                <a
+                  onClick={() => trackEvent('out-project-' + (index + 1))}
+                  href={item.link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-link"
+                >
                   {item.link.label}
                 </a>
               )}
@@ -122,6 +130,7 @@ function Cyberpunk({ onSkinChange }) {
           ))}
         </nav>
         <SkinPicker skin="cyberpunk" onChange={onSkinChange} />
+        <VisitCounter />
         <div className="signal" aria-label="system status online">
           <span className="signal-dot" />
           <span>Signal online</span>
@@ -136,7 +145,13 @@ function Cyberpunk({ onSkinChange }) {
             <p className="eyebrow">Channel 07 / Personal Archive</p>
             <h2>Projects <i /> Interests <i /> Notes</h2>
           </div>
-          <a href="https://github.com/cheeseQI" target="_blank" rel="noopener noreferrer" className="text-link">
+          <a
+            onClick={() => trackEvent('out-github')}
+            href="https://github.com/cheeseQI"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link"
+          >
             GitHub <span aria-hidden="true">↗</span>
           </a>
         </header>
@@ -152,8 +167,13 @@ const OrbitSite = lazy(() => import('./orbit/OrbitSite'));
 export default function App() {
   const [skin, setSkin] = useState(readSkin);
 
+  useEffect(() => {
+    startAnalytics(skin);
+  }, [skin]);
+
   function changeSkin(next) {
     if (next === skin) return;
+    trackEvent('skin-' + next);
     saveSkin(next);
     setSkin(next);
     window.scrollTo(0, 0);

@@ -1,5 +1,6 @@
 import { Euler, MathUtils, Quaternion, Raycaster, Sphere, Vector3 as V } from 'three';
 import { createWorlds } from './worlds';
+import { trackPlanet } from '../analytics';
 
 const PI = Math.PI,
   tau = 2 * PI;
@@ -217,6 +218,7 @@ export function mountFlight(space, onSelection, initialIndex = 0, initialProfile
   space.addEventListener(
     'wheel',
     (e) => {
+      if (e.target.closest('.visit-counter')) return;
       e.preventDefault();
       const pixels = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? H : 1);
       const id =
@@ -235,7 +237,7 @@ export function mountFlight(space, onSelection, initialIndex = 0, initialProfile
   space.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button !== 0 || e.target.closest('.bar') || points.size >= 2) return;
+      if (e.button !== 0 || e.target.closest('.bar, .visit-counter') || points.size >= 2) return;
       resetGesture();
       pressed =
         e.target.dataset.world !== undefined ? +e.target.dataset.world : pick(e.clientX, e.clientY);
@@ -494,6 +496,7 @@ export function mountFlight(space, onSelection, initialIndex = 0, initialProfile
     const next = flight.at >= 0.7 ? flight.world : flight.at < 0.34 ? -1 : focusId;
     if (focusId !== next) {
       focusId = next;
+      if (next >= 0) trackPlanet(next);
       hints();
     }
     if (flight.at === 0 && flight.goal === 0 && $('home').textContent !== 'System map') hints();
