@@ -446,11 +446,11 @@ export function createWorlds(canvas) {
   stars.setAttribute('style', new T.Float32BufferAttribute(tones, 4));
   scene.add(new T.Points(stars, starMat));
   const models = [globe(false), forestWorld(), fracturedWorld(), dunes(false)];
-  // Initial sight lines leave room for the moons at conjunction.
+  // The vector lengths set orbital radii. From the Sun outward: Twins, Hearth, Hollow, Deep.
   const origins = [
-    [3.8056, 3.0985, 12.3264],
+    [5.07758, 4.13414, 16.44635],
     [4.3792, 0.44375, -7.849],
-    [14.4072, -0.5427, -10.271],
+    [10.79807, -0.40675, -7.69803],
     [-2.058, -1.2746, 4.0096],
   ].map((v) => new V(...v));
   const radii = [1.568, 1.322, 1.531, 0.63],

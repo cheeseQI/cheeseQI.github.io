@@ -386,8 +386,10 @@ export function mountFlight(space, onSelection, initialIndex = 0, initialProfile
     }
   }
   // All durations are in seconds of visible time. No navigation handler restarts the clock.
-  const orbitSeconds = [960, 720, 1200, 480],
-    spinSeconds = [180, 155, 205, 132];
+  // Project order: Giant's Deep, Timber Hearth, Brittle Hollow, Hourglass Twins.
+  // Giant's Deep has moving cloud bands but no axial spin. Timber Hearth spins retrograde.
+  const orbitSeconds = [1200, 720, 960, 480],
+    spinSeconds = [0, -155, 205, 132];
   const twinAxis = new V(0.14, 0.51, 0.85).normalize();
   let paused = reduced,
     autoFit = true;
@@ -419,7 +421,7 @@ export function mountFlight(space, onSelection, initialIndex = 0, initialProfile
     sun.rotation.y = seconds * 0.018;
     for (let i = 0; i < models.length; i++) {
       paths[i](groups[i].position, (seconds * tau) / orbitSeconds[i]);
-      models[i].rotation.y = (seconds * tau) / spinSeconds[i];
+      models[i].rotation.y = spinSeconds[i] === 0 ? 0 : (seconds * tau) / spinSeconds[i];
     }
     for (const { moon, offset, side, period } of satellites) {
       const angle = (seconds * tau) / period;
